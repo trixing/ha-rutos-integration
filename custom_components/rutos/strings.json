@@ -56,6 +56,12 @@
       "wan_uptime": {
         "name": "{interface} connected since"
       },
+      "wan_rx_bytes": {
+        "name": "{interface} received"
+      },
+      "wan_tx_bytes": {
+        "name": "{interface} sent"
+      },
       "active_wan": {
         "name": "Active WAN interface"
       },

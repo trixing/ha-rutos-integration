@@ -99,6 +99,14 @@ def _detect_failover_mode(members: list[dict[str, Any]]) -> str:
     return "balance" if len(metrics) == 1 else "failover"
 
 
+def _as_int(value: Any) -> int | None:
+    """Coerce a numeric (or numeric-string) API value to int, else None."""
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
 def _parse_modem_ids(entries: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Extract modem identities; /modems/signal/status uses "modem" for the id."""
     modems: list[dict[str, Any]] = []
@@ -433,6 +441,8 @@ class RutOSAPI:
                     "metric": iface.get("metric", 0),
                     "device": iface.get("device", ""),
                     "l3_device": iface.get("l3_device", ""),
+                    "rx_bytes": _as_int(iface.get("rx_bytes")),
+                    "tx_bytes": _as_int(iface.get("tx_bytes")),
                 }
             )
 

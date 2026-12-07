@@ -22,6 +22,8 @@ from custom_components.rutos.sensor import (
     RutOSSensorEntity,
     _format_bands,
 )
+from homeassistant.components.sensor import SensorDeviceClass, SensorStateClass
+from homeassistant.const import UnitOfInformation
 
 _DT_UTCNOW = "custom_components.rutos.sensor.dt_util.utcnow"
 
@@ -47,10 +49,10 @@ class TestRutOSSensorEntity:
     def test_creates_expected_entity_count(
         self, mock_coordinator: RutOSDataUpdateCoordinator
     ):
-        """Test 4 sensors per interface + 1 active WAN sensor."""
+        """Test 6 sensors per interface + 1 active WAN sensor."""
         interfaces = mock_coordinator.data.wan_interfaces
         expected = len(interfaces) * len(INTERFACE_SENSORS) + 1
-        assert expected == 17  # 4 interfaces * 4 sensors + 1 active WAN
+        assert expected == 25  # 4 interfaces * 6 sensors + 1 active WAN
 
     def test_status_sensor_value(self, mock_coordinator: RutOSDataUpdateCoordinator):
         """Test status sensor returns up/down."""
@@ -71,6 +73,25 @@ class TestRutOSSensorEntity:
 
         sensor_mob = RutOSSensorEntity(mock_coordinator, desc, "mob1s1a1")
         assert sensor_mob.native_value == "10.0.0.1"
+
+    def test_traffic_byte_sensors(self, mock_coordinator: RutOSDataUpdateCoordinator):
+        """RX/TX byte counters are exposed as increasing data-size totals."""
+        rx = next(d for d in INTERFACE_SENSORS if d.key == "rx_bytes")
+        tx = next(d for d in INTERFACE_SENSORS if d.key == "tx_bytes")
+        for desc in (rx, tx):
+            assert desc.device_class == SensorDeviceClass.DATA_SIZE
+            assert desc.state_class == SensorStateClass.TOTAL_INCREASING
+            assert desc.native_unit_of_measurement == UnitOfInformation.BYTES
+
+        assert (
+            RutOSSensorEntity(mock_coordinator, rx, "wan1").native_value == 12_345_678
+        )
+        assert RutOSSensorEntity(mock_coordinator, tx, "wan1").native_value == 1_234_567
+        assert (
+            RutOSSensorEntity(mock_coordinator, rx, "mob1s1a1").native_value
+            == 5_000_000_000
+        )
+        assert RutOSSensorEntity(mock_coordinator, rx, "missing").native_value is None
 
     def test_connected_since_is_floored_timestamp(
         self, mock_coordinator: RutOSDataUpdateCoordinator

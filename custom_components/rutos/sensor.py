@@ -14,6 +14,7 @@ from homeassistant.components.sensor import (
     SensorEntityDescription,
     SensorStateClass,
 )
+from homeassistant.const import UnitOfInformation
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -134,6 +135,26 @@ INTERFACE_SENSORS: tuple[RutOSSensorEntityDescription, ...] = (
         # Seconds since connect; RutOSConnectedSinceSensor turns it into a
         # timestamp that only changes on reconnect.
         value_fn=lambda iface: iface.get("uptime"),
+    ),
+    # Kernel byte counters on the interface; they reset when the interface
+    # reconnects or the router reboots, which TOTAL_INCREASING handles.
+    RutOSSensorEntityDescription(
+        key="rx_bytes",
+        translation_key="wan_rx_bytes",
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.GIBIBYTES,
+        device_class=SensorDeviceClass.DATA_SIZE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda iface: iface.get("rx_bytes"),
+    ),
+    RutOSSensorEntityDescription(
+        key="tx_bytes",
+        translation_key="wan_tx_bytes",
+        native_unit_of_measurement=UnitOfInformation.BYTES,
+        suggested_unit_of_measurement=UnitOfInformation.GIBIBYTES,
+        device_class=SensorDeviceClass.DATA_SIZE,
+        state_class=SensorStateClass.TOTAL_INCREASING,
+        value_fn=lambda iface: iface.get("tx_bytes"),
     ),
 )
 
