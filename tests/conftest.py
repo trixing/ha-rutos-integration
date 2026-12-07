@@ -47,6 +47,8 @@ def mock_wan_interfaces() -> list[dict]:
             "metric": 1,
             "device": "wwan0",
             "l3_device": "wwan0",
+            "rx_bytes": 5000000000,
+            "tx_bytes": 800000000,
         },
         {
             "name": "mob1s2a1",
@@ -59,6 +61,8 @@ def mock_wan_interfaces() -> list[dict]:
             "metric": 2,
             "device": "wwan1",
             "l3_device": "wwan1",
+            "rx_bytes": 0,
+            "tx_bytes": 0,
         },
         {
             "name": "wan1",
@@ -71,6 +75,8 @@ def mock_wan_interfaces() -> list[dict]:
             "metric": 3,
             "device": "eth0",
             "l3_device": "eth0",
+            "rx_bytes": 12345678,
+            "tx_bytes": 1234567,
         },
         {
             "name": "wan2",
@@ -83,6 +89,8 @@ def mock_wan_interfaces() -> list[dict]:
             "metric": 4,
             "device": "wlan0",
             "l3_device": "wlan0",
+            "rx_bytes": 42,
+            "tx_bytes": 24,
         },
     ]
 

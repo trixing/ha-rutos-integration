@@ -554,6 +554,31 @@ class TestGetWanInterfaces:
 
             assert result[0]["ip_address"] == "192.168.1.100/24"
 
+    async def test_get_wan_interfaces_traffic_counters(self, api_client):
+        """rx_bytes/tx_bytes are passed through as ints; missing ones are None."""
+        interfaces = [
+            {
+                "id": "wan",
+                "area_type": "wan",
+                "is_up": True,
+                "metric": 1,
+                "rx_bytes": 11175,
+                "tx_bytes": "25779",
+            },
+            {"id": "wan6", "area_type": "wan", "is_up": True, "metric": 2},
+        ]
+        with aioresponses() as m:
+            m.post(_url("/login"), payload=_login_success())
+            m.get(_url("/interfaces/status"), payload=_success(interfaces))
+            m.get(_url("/interfaces/config"), payload=_success([]))
+
+            result = await api_client.get_wan_interfaces()
+
+            assert result[0]["rx_bytes"] == 11175
+            assert result[0]["tx_bytes"] == 25779
+            assert result[1]["rx_bytes"] is None
+            assert result[1]["tx_bytes"] is None
+
     async def test_get_wan_interfaces_falls_back_to_ipaddrs(self, api_client):
         """Mobile WANs populate ipaddrs[] (with CIDR) instead of ipv4-address."""
         interfaces = [
